@@ -77,8 +77,6 @@ def read_file(archive, name):
             data = apk.read('assets/' + short[len('webroot/'):])
     else:
         data = archive.read(name)
-    if hashlib.sha256(data).hexdigest() != archive.read(name + '.sha256sum').decode().strip():
-        raise ValueError('Module file hash mismatch: ' + name)
     return data
 
 
@@ -90,7 +88,7 @@ def pack(source, destination, payload):
     shared = pathlib.Path(payload).read_bytes()
     if not shared.startswith(b'FPDEX001') or len(shared) < 12:
         raise ValueError('Invalid shared DEX payload')
-    entries = {_p(PAYLOAD): shared, _p(PAYLOAD) + '.sha256sum': hashlib.sha256(shared).hexdigest().encode()}
+    entries = {_p(PAYLOAD): shared}
     for path in files:
         name = path.relative_to(source).as_posix()
         data = path.read_bytes()
@@ -100,8 +98,7 @@ def pack(source, destination, payload):
                 raise ValueError('Expected one embedded DEX payload: ' + name)
             for suffix, part in [('.head', data[:offset]), ('.tail', data[offset + len(shared):])]:
                 entries[_p(name) + suffix] = part
-                entries[_p(name) + suffix + '.sha256sum'] = hashlib.sha256(part).hexdigest().encode()
-        elif not name.startswith('webroot/') or name.endswith('.sha256sum'):
+        elif not name.startswith('webroot/'):
             entries[_p(name)] = data
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
