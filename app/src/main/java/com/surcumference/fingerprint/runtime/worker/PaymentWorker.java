@@ -79,6 +79,11 @@ final class PaymentWorker implements ObservationLoop.Port, AutoCloseable {
 
     void windowChanged(WorkerBridge.Target target) {
         if (closed) return;
+        if (target != null) {
+            boolean accepted = NativePaymentAdapter.acceptsWindow(target.identity.packageName, target.activity);
+            ShellCommand.execute("echo \"[win] pkg=" + target.identity.packageName + " act=" + target.activity
+                    + " accepted=" + accepted + "\" >> " + ShellCommand.DEBUG_FILE);
+        }
         if (target == null || active == null || !active.target.identity.sameWindow(target.identity)) cancelNotice();
         if (target == null || enrollment || !NativePaymentAdapter.acceptsWindow(target.identity.packageName, target.activity)
                 || active != null && !active.target.token.equals(target.token)) {
