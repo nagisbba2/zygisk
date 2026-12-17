@@ -6,7 +6,7 @@
 MODDIR=${0%/*}
 case "$MODDIR" in
     /*) ;;
-    *)  echo "请用绝对路径执行"; exit 1 ;;
+    *)  MODDIR=/data/adb/modules/wechatpopup_zygisk ;;
 esac
 
 # ① root 校验
