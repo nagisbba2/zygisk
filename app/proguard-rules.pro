@@ -22,12 +22,7 @@
 }
 
 -keepclassmembers class
-com.surcumference.fingerprint.network.update.github.bean.**,
-com.surcumference.fingerprint.plugin.xposed.WeChatPlugin,
-com.surcumference.fingerprint.plugin.xposed.AlipayPlugin,
-com.surcumference.fingerprint.plugin.xposed.QQPlugin,
-com.surcumference.fingerprint.plugin.xposed.TaobaoPlugin,
-com.surcumference.fingerprint.plugin.xposed.UnionPayPlugin {
+com.surcumference.fingerprint.network.update.github.bean.** {
     <init>(...);
 }
 
