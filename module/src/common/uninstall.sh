@@ -1,8 +1,6 @@
 #!/system/bin/sh
-# uninstall.sh：一键清理模块及其所有运行时残留。
-# 用法：sh <模块目录>/uninstall.sh
-MODDIR=${0%/*}
-[ "$MODDIR" = "/" ] && { echo "invalid path"; exit 1; }
+# uninstall.sh：模块卸载时由 KernelSU / Magisk 自动执行，清理所有运行时残留。
+# 模块目录本身由管理器自动删除，这里不重复删。
 
 # 停止进程
 killall fpconfig 2>/dev/null
@@ -17,9 +15,5 @@ rm -rf /data/adb/fingerprintpay
 rm -f /data/local/tmp/debug.txt
 rm -f /data/local/tmp/rec*.mp4
 rm -rf /data/local/tmp/rec.lock 2>/dev/null
-
-# 删除模块目录本身（先切出目录再删）
-cd /
-rm -rf "$MODDIR"
 
 echo "uninstall done"
