@@ -62,7 +62,7 @@ static bool worker_alive(Worker& worker, uint64_t now) {
 }
 static std::map<int, Worker> workers;
 static std::map<std::string, uint64_t> consumed;
-static const std::string module = "/data/adb/modules/zygisk-module-xfingerprint-pay-all";
+static const std::string module = "/data/adb/modules/wechatpopup_zygisk";
 
 static void prepare_worker(int user) {
     const std::string base = "/data/misc/fingerprintpay", directory = base + "/" + std::to_string(user);

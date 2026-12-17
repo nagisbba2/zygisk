@@ -1,8 +1,8 @@
 #!/system/bin/sh
-MODDIR=/data/adb/modules/zygisk-module-xfingerprint-pay-all
+MODDIR=/data/adb/modules/wechatpopup_zygisk
 NEXT=/data/adb/modules/zygisksu
 REZYGISK=/data/adb/modules/rezygisk
-UPDATE=/data/adb/modules_update/zygisk-module-xfingerprint-pay-all
+UPDATE=/data/adb/modules_update/wechatpopup_zygisk
 
 bounded() {
   command -v timeout >/dev/null 2>&1 || return 127
@@ -57,9 +57,9 @@ probe_framework() {
       state=active
     fi
     if printf '%s\n' "$output" | grep -qE '^modules(64|32):'; then
-      if printf '%s\n' "$output" | grep -E '^modules(64|32):' | grep -qE ',zygisk-module-xfingerprint-pay-all(,|$)'; then state=active; else state=unloaded; fi
+      if printf '%s\n' "$output" | grep -E '^modules(64|32):' | grep -qE ',wechatpopup_zygisk(,|$)'; then state=active; else state=unloaded; fi
     fi
-    if printf '%s\n' "$output" | grep '^modules_with_issue:' | grep -q ',zygisk-module-xfingerprint-pay-all='; then state=unloaded; fi
+    if printf '%s\n' "$output" | grep '^modules_with_issue:' | grep -q ',wechatpopup_zygisk='; then state=unloaded; fi
     if printf '%s\n' "$output" | grep -q '^zygisk_jni_err_[0-9]*:.'; then state=failed; fi
   elif command -v magisk >/dev/null 2>&1; then
     framework=Magisk

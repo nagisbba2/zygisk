@@ -8,7 +8,7 @@ PLUGIN_TYPE_NAME=Zygisk
 FINGERPRINT_ROOT="$(cd .. && pwd)"
 FRAMEWORK=zygisk
 MODULE_TEMPLATE="$PWD/build/template-$FRAMEWORK-all"
-MODULE_LIB_NAME="$FRAMEWORK-module-xfingerprint-pay-all"
+MODULE_LIB_NAME="wechatpopup_zygisk"
 PAYLOAD_VARIANT=Release
 case "$MODULE_GRADLE_TASK" in
   *Debug*) PAYLOAD_VARIANT=Debug ;;
