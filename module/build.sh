@@ -27,7 +27,6 @@ shutil.copy2(source/'module/src/main/AndroidManifest.xml',out/'module/src/main/A
 mod=out/'template/magisk_module'
 if mod.exists():shutil.rmtree(mod)
 mod.mkdir(parents=True)
-shutil.copy2(source/'template/magisk_module/module.prop',mod/'module.prop')
 shutil.copy2(root/'module/src/installer/verify.sh',mod/'verify.sh')
 shutil.copytree(source/'template/magisk_module/META-INF',mod/'META-INF',dirs_exist_ok=True)
 (out/'gradle/wrapper').mkdir(parents=True,exist_ok=True)
