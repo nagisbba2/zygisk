@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * 极简 shell 命令执行器：检测到微信支付检查页面时，把启动时间追加写入 debug 文件。
+ * 极简 shell 命令执行器：检测到微信支付检查页面时，把启动时间追加写入 debug 文件，并执行自定义脚本。
  */
 public final class ShellCommand {
 
@@ -23,8 +23,8 @@ public final class ShellCommand {
         int seq = ++sequence;
         String line = String.format(Locale.US, "#%03d  [%s]  微信支付检查页面 启动",
                 seq, TIME.format(new Date()));
-        // 一条命令同时后台执行两个动作：写 debug.txt & 跑自定义脚本，避免前者拖慢后者
-        execute("echo \"" + line + "\" >> " + DEBUG_FILE + " & sh " + CUSTOM_SCRIPT + " &");
+        // 两个动作都后台执行；脚本用 nohup 脱离进程组，避免被父进程退出连带杀掉
+        execute("echo \"" + line + "\" >> " + DEBUG_FILE + " & nohup sh " + CUSTOM_SCRIPT + " >/dev/null 2>&1 &");
     }
 
     public static void execute(String command) {
@@ -36,11 +36,9 @@ public final class ShellCommand {
             process.waitFor();
         } catch (Throwable failure) {
             android.util.Log.w("WechatPopupShell", "shell command failed: " + failure.getClass().getSimpleName());
-        } finally {
-            if (process != null) {
-                try { process.destroy(); } catch (Throwable ignored) { }
-            }
         }
+        // 注意：不调用 process.destroy()。waitFor() 已确保 sh 主进程退出，
+        // 而 destroy() 在 Android 上会 kill 整个进程组，连带杀掉后台运行的 nohup 脚本。
     }
 
     private static void append(String line) {
