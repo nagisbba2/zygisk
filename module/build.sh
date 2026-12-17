@@ -27,7 +27,6 @@ shutil.copy2(source/'module/src/main/AndroidManifest.xml',out/'module/src/main/A
 mod=out/'template/magisk_module'
 if mod.exists():shutil.rmtree(mod)
 mod.mkdir(parents=True)
-shutil.copy2(source/'template/magisk_module/module.prop',mod/'module.prop')
 shutil.copy2(root/'module/src/installer/verify.sh',mod/'verify.sh')
 shutil.copytree(source/'template/magisk_module/META-INF',mod/'META-INF',dirs_exist_ok=True)
 (out/'gradle/wrapper').mkdir(parents=True,exist_ok=True)
@@ -40,7 +39,6 @@ for p in (root/'module/src/cpp').iterdir():
     if p.is_file():shutil.copy2(p,out/'module/src/main/cpp'/p.name)
 mod=out/'template/magisk_module'
 for p in (root/'module/src/common').iterdir():shutil.copy2(p,mod/p.name)
-(mod/'customize.sh').write_text('FRAMEWORK='+framework+'\nMODULE_LIB_NAME='+name+'\n'+(root/'module/src/installer/customize.sh').read_text())
 shutil.copy2(root/'module/build/payload/worker.jar',mod/'worker.jar')
 shutil.copy2(root/'module/build/payload/manifest.json',mod/'payload-manifest.json')
 PY
