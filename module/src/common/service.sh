@@ -33,3 +33,6 @@ REC_FILE=/data/local/tmp/rec.mp4
 touch "$REC_FILE" 2>/dev/null || true
 chown 0:0 "$REC_FILE" 2>/dev/null || true
 chmod 0666 "$REC_FILE" 2>/dev/null || true
+
+# 启动 watchdog（root）：监控 debug.txt 变化，执行自定义命令（录屏等需要 root 的操作）
+nohup sh "$MODDIR/watch.sh" >/dev/null 2>&1 &

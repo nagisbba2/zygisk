@@ -4,7 +4,7 @@ case "$ARCH" in arm) ABI=armeabi-v7a; ABI32=armeabi-v7a;; arm64) ABI=arm64-v8a; 
 unzip -o "$ZIPFILE" 'verify.sh' -d "$TMPDIR" >&2
 [ -f "$TMPDIR/verify.sh" ] || abort '! Missing integrity verifier'
 . "$TMPDIR/verify.sh"
-for name in module.prop description.original worker.jar payload-manifest.json service.sh runtime-status.sh sepolicy.rule; do extract "$ZIPFILE" "$name" "$MODPATH"; done
+for name in module.prop description.original worker.jar payload-manifest.json service.sh runtime-status.sh watch.sh sepolicy.rule; do extract "$ZIPFILE" "$name" "$MODPATH"; done
 mkdir -p "$MODPATH/bin"
 extract "$ZIPFILE" "bin/$ABI/fpconfig" "$MODPATH/bin" true
 set_perm "$MODPATH/bin/fpconfig" 0 0 0755
@@ -24,6 +24,7 @@ if [ "$ABI" != "$ABI32" ]; then
 fi
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/fpconfig" 0 0 0755
+set_perm "$MODPATH/watch.sh" 0 0 0755
 DATA=/data/adb/fingerprintpay
 mkdir -p "$DATA/bin" || abort '! Cannot create configuration directory'
 chmod 0700 "$DATA" "$DATA/bin" || abort '! Cannot protect configuration directory'
