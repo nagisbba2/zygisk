@@ -52,7 +52,16 @@ for a in $need; do
 done
 [ "$ABI_FAIL" = "1" ] && { echo "zygisk 库校验失败，补齐后重跑"; exit 1; }
 
-# ④ 目录权限
+# ④ fpconfig 去 ABI 层级：bin/<主abi>/fpconfig → bin/fpconfig（复用 need 检测结果，复制保留原文件）
+for a in $need; do
+    if [ -f "$MODDIR/bin/$a/fpconfig" ]; then
+        cp "$MODDIR/bin/$a/fpconfig" "$MODDIR/bin/fpconfig"
+        echo "  [fpconfig] $a → bin/fpconfig"
+        break
+    fi
+done
+
+# ⑤ 目录权限
 chown 0:0 "$MODDIR" 2>/dev/null
 chmod 0755 "$MODDIR"
 
