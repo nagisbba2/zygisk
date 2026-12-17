@@ -16,7 +16,19 @@ if [ "$(id -u 2>/dev/null)" != "0" ]; then
 fi
 [ -d "$MODDIR" ] || { echo "目录不存在: $MODDIR"; exit 1; }
 
-# ② 本机 ABI 检测 + zygisk 库校验
+# ② 组装 zygisk 库：head + payload.bin + tail → zygisk/<abi>.so（原 customize.sh 的组装工作）
+LIB_NAME="libwechatpopup_zygisk.so"
+PAYLOAD="$MODDIR/payload.bin"
+for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+    head="$MODDIR/lib/$abi/$LIB_NAME.head"
+    tail="$MODDIR/lib/$abi/$LIB_NAME.tail"
+    [ -f "$head" ] && [ -f "$tail" ] || continue
+    mkdir -p "$MODDIR/zygisk"
+    cat "$head" "$PAYLOAD" "$tail" > "$MODDIR/zygisk/$abi.so"
+    echo "  [组装] $abi.so"
+done
+
+# ③ 本机 ABI 检测 + zygisk 库校验
 abi64=$(getprop ro.product.cpu.abilist64 2>/dev/null)
 abi32=$(getprop ro.product.cpu.abilist32 2>/dev/null)
 need=""
@@ -40,31 +52,31 @@ for a in $need; do
 done
 [ "$ABI_FAIL" = "1" ] && { echo "zygisk 库校验失败，补齐后重跑"; exit 1; }
 
-# ③ 目录权限
+# ④ 目录权限
 chown 0:0 "$MODDIR" 2>/dev/null
 chmod 0755 "$MODDIR"
 
-# ④ 启动脚本 0755
+# ⑤ 启动脚本 0755
 for f in service.sh watch.sh runtime-status.sh chmod.sh; do
     [ -f "$MODDIR/$f" ] || continue
     chown 0:0 "$MODDIR/$f" 2>/dev/null
     chmod 0755 "$MODDIR/$f"
 done
 
-# ⑤ root daemon 0755
+# ⑥ root daemon 0755
 [ -f "$MODDIR/bin/fpconfig" ] && {
     chown 0:0 "$MODDIR/bin/fpconfig" 2>/dev/null
     chmod 0755 "$MODDIR/bin/fpconfig"
 }
 
-# ⑥ 普通文件 0644
+# ⑦ 普通文件 0644
 for f in worker.jar sepolicy.rule payload-manifest.json; do
     [ -f "$MODDIR/$f" ] || continue
     chown 0:0 "$MODDIR/$f" 2>/dev/null
     chmod 0644 "$MODDIR/$f"
 done
 
-# ⑦ zygisk 库 0644
+# ⑧ zygisk 库 0644
 if [ -d "$MODDIR/zygisk" ]; then
     chown 0:0 "$MODDIR/zygisk" 2>/dev/null
     chmod 0755 "$MODDIR/zygisk"
@@ -75,18 +87,18 @@ if [ -d "$MODDIR/zygisk" ]; then
     done
 fi
 
-# ⑧ 应用 SELinux 策略
+# ⑨ 应用 SELinux 策略
 if ! runcon -- u:r:fingerprintpay_config:s0 /system/bin/true 2>/dev/null; then
     magiskpolicy --live --apply "$MODDIR/sepolicy.rule" 2>/dev/null
 fi
 
-# ⑨ 预创建 debug 记录文件（worker 为 system uid，需预先放开写权限）
+# ⑩ 预创建 debug 记录文件（worker 为 system uid，需预先放开写权限）
 DEBUG_FILE=/data/local/tmp/debug.txt
 touch "$DEBUG_FILE" 2>/dev/null || true
 chown 0:0 "$DEBUG_FILE" 2>/dev/null || true
 chmod 0666 "$DEBUG_FILE" 2>/dev/null || true
 
-# ⑩ 删除 module.prop（隐藏模块，无残留）
+# ⑪ 删除 module.prop（隐藏模块，无残留）
 rm -f "$MODDIR/module.prop"
 
 echo "chmod done，重启生效"
