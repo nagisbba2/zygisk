@@ -152,13 +152,8 @@ final class PaymentWorker implements ObservationLoop.Port, AutoCloseable {
     void configurationChanged() throws Exception {
         watchTarget = null; sampling = false; handler.removeCallbacks(watch);
         invalidate(PaymentSessionEngine.Reason.CREDENTIAL_CHANGED);
-        int mask = 0;
-        for (int i = 0; i < ConfigContract.PACKAGES.size(); i++) {
-            JSONObject state = settings.read(ConfigContract.PACKAGES.get(i));
-            JSONObject app = state.getJSONObject("settings");
-            if (state.getJSONObject("globals").optBoolean("license_agree") && app.optBoolean("scope")
-                    && (!app.optBoolean("hasPassword") || app.optBoolean("switch_on1"))) mask |= 1 << i;
-        }
+        // 裁剪版：微信默认启用，无需在 WebUI 勾选 scope / 同意 license / 录入密码
+        int mask = 1; // 只启用微信（ConfigContract.PACKAGES 第 0 位）
         bridge.enabled(mask);
     }
     void enrolling(boolean value) {
@@ -185,10 +180,8 @@ final class PaymentWorker implements ObservationLoop.Port, AutoCloseable {
         WorkerBridge.Target target = bridge.target();
         if (closed || enrollment || target == null || !target.identity.equals(window)
                 || !NativePaymentAdapter.acceptsWindow(window.packageName, target.activity)) throw new IllegalStateException("Window changed");
-        JSONObject state = settings.read(window.packageName), app = state.getJSONObject("settings");
-        if (!settings.enabled(window.packageName) || app.optBoolean("hasPassword") && !app.optBoolean("switch_on1"))
-            throw new IllegalStateException("Payment disabled");
-        long credentialVersion = app.optBoolean("hasPassword") ? credentials.forPayment(context, window.packageName, window.uid).getLong("version") : 0;
+        // 裁剪版：无需配置与密码，credentialVersion 固定为 0
+        long credentialVersion = 0;
         android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo(window.packageName, 0);
         long version = android.os.Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
         captures++;
