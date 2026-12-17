@@ -15,7 +15,7 @@ run_commands() {
 
 LAST=$(stat -c %Y "$DEBUG_FILE" 2>/dev/null)
 while true; do
-    sleep 0.03
+    sleep 0.2
     CUR=$(stat -c %Y "$DEBUG_FILE" 2>/dev/null)
     if [ "$CUR" != "$LAST" ] && [ -n "$CUR" ]; then
         LAST="$CUR"
