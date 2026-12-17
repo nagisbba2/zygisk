@@ -8,10 +8,20 @@ import sys
 import zipfile
 
 PAYLOAD = 'payload.bin'
+# 外层嵌套的模块名文件夹（解压后直接是模块目录）
+PREFIX = 'zygisk-module-xfingerprint-pay-all'
+
+
+def _p(name):
+    return PREFIX + '/' + name
+
+
+def _unp(name):
+    return name[len(PREFIX) + 1:] if name.startswith(PREFIX + '/') else name
 
 
 def verify_shared_dex(archive, expected=None):
-    payload = archive.read(PAYLOAD)
+    payload = archive.read(_p(PAYLOAD))
     if not payload.startswith(b'FPDEX001') or len(payload) < 12:
         raise ValueError('Invalid shared DEX payload')
     count = struct.unpack_from('<I', payload, 8)[0]
@@ -30,8 +40,8 @@ def verify_shared_dex(archive, expected=None):
         offset += size
     if offset != len(payload) or (expected is not None and dex != expected):
         raise ValueError('Shared DEX payload does not match APK')
-    manifest = json.loads(archive.read('payload-manifest.json'))
-    worker = archive.read('worker.jar')
+    manifest = json.loads(archive.read(_p('payload-manifest.json')))
+    worker = archive.read(_p('worker.jar'))
     worker_entry = next((item for item in manifest if item['name'] == 'worker.jar'), None)
     if worker_entry is None or worker_entry['size'] != len(worker) or worker_entry['sha256'] != hashlib.sha256(worker).hexdigest():
         raise ValueError('Worker payload manifest mismatch')
@@ -42,9 +52,10 @@ def verify_shared_dex(archive, expected=None):
         raise ValueError('Shared DEX manifest mismatch')
     copies = [0] * len(dex)
     for name in archive.namelist():
-        if name != 'worker.jar' and name.endswith(('.apk', '.jar', '.dex')):
+        short = _unp(name)
+        if short != 'worker.jar' and short.endswith(('.apk', '.jar', '.dex')):
             raise ValueError('Unexpected standalone DEX container: ' + name)
-        if name.endswith('.sha256sum'):
+        if short.endswith('.sha256sum'):
             continue
         data = archive.read(name)
         for i, item in enumerate(dex):
@@ -58,11 +69,12 @@ def verify_shared_dex(archive, expected=None):
 
 
 def read_file(archive, name):
-    if name.startswith('lib/') and name.endswith('.so'):
-        data = archive.read(name + '.head') + archive.read(PAYLOAD) + archive.read(name + '.tail')
-    elif name.startswith('webroot/'):
-        with zipfile.ZipFile(io.BytesIO(archive.read('worker.jar'))) as apk:
-            data = apk.read('assets/' + name[len('webroot/'):])
+    short = _unp(name)
+    if short.startswith('lib/') and short.endswith('.so'):
+        data = archive.read(name + '.head') + archive.read(_p(PAYLOAD)) + archive.read(name + '.tail')
+    elif short.startswith('webroot/'):
+        with zipfile.ZipFile(io.BytesIO(archive.read(_p('worker.jar')))) as apk:
+            data = apk.read('assets/' + short[len('webroot/'):])
     else:
         data = archive.read(name)
     if hashlib.sha256(data).hexdigest() != archive.read(name + '.sha256sum').decode().strip():
@@ -78,7 +90,7 @@ def pack(source, destination, payload):
     shared = pathlib.Path(payload).read_bytes()
     if not shared.startswith(b'FPDEX001') or len(shared) < 12:
         raise ValueError('Invalid shared DEX payload')
-    entries = {PAYLOAD: shared, PAYLOAD + '.sha256sum': hashlib.sha256(shared).hexdigest().encode()}
+    entries = {_p(PAYLOAD): shared, _p(PAYLOAD) + '.sha256sum': hashlib.sha256(shared).hexdigest().encode()}
     for path in files:
         name = path.relative_to(source).as_posix()
         data = path.read_bytes()
@@ -87,10 +99,10 @@ def pack(source, destination, payload):
             if offset < 0 or data.find(shared, offset + 1) >= 0:
                 raise ValueError('Expected one embedded DEX payload: ' + name)
             for suffix, part in [('.head', data[:offset]), ('.tail', data[offset + len(shared):])]:
-                entries[name + suffix] = part
-                entries[name + suffix + '.sha256sum'] = hashlib.sha256(part).hexdigest().encode()
+                entries[_p(name) + suffix] = part
+                entries[_p(name) + suffix + '.sha256sum'] = hashlib.sha256(part).hexdigest().encode()
         elif not name.startswith('webroot/') or name.endswith('.sha256sum'):
-            entries[name] = data
+            entries[_p(name)] = data
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in sorted(entries.items()):
@@ -99,7 +111,7 @@ def pack(source, destination, payload):
         verify_shared_dex(archive)
         for path in files:
             name = path.relative_to(source).as_posix()
-            if not name.endswith('.sha256sum') and read_file(archive, name) != path.read_bytes():
+            if not name.endswith('.sha256sum') and read_file(archive, _p(name)) != path.read_bytes():
                 raise ValueError('Module round-trip mismatch: ' + name)
 
 
