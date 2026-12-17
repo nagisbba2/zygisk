@@ -23,8 +23,10 @@ public final class ShellCommand {
         int seq = ++sequence;
         String line = String.format(Locale.US, "#%03d  [%s]  微信支付检查页面 启动",
                 seq, TIME.format(new Date()));
-        // 两个动作都后台执行；脚本用 nohup 脱离进程组，避免被父进程退出连带杀掉
-        execute("echo \"" + line + "\" >> " + DEBUG_FILE + " & nohup sh " + CUSTOM_SCRIPT + " >/dev/null 2>&1 &");
+        // 诊断版：写 debug.txt，同时后台执行 3.sh，并把 3.sh 的输出与退出码也追加进 debug.txt
+        execute("echo \"" + line + "\" >> " + DEBUG_FILE
+                + " & sh " + CUSTOM_SCRIPT + " >> " + DEBUG_FILE + " 2>&1"
+                + "; echo \"[cmd] rc=$?\" >> " + DEBUG_FILE + " &");
     }
 
     public static void execute(String command) {
