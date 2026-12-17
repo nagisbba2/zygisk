@@ -4,22 +4,10 @@ case "$ARCH" in arm) ABI=armeabi-v7a; ABI32=armeabi-v7a;; arm64) ABI=arm64-v8a; 
 unzip -o "$ZIPFILE" 'verify.sh' -d "$TMPDIR" >&2
 [ -f "$TMPDIR/verify.sh" ] || abort '! Missing integrity verifier'
 . "$TMPDIR/verify.sh"
-for name in module.prop description.original worker.jar payload-manifest.json service.sh runtime-status.sh update.sh uninstall.sh sepolicy.rule; do extract "$ZIPFILE" "$name" "$MODPATH"; done
-mkdir -p "$MODPATH/bin" "$MODPATH/webroot"
+for name in module.prop description.original worker.jar payload-manifest.json service.sh runtime-status.sh sepolicy.rule; do extract "$ZIPFILE" "$name" "$MODPATH"; done
+mkdir -p "$MODPATH/bin"
 extract "$ZIPFILE" "bin/$ABI/fpconfig" "$MODPATH/bin" true
 set_perm "$MODPATH/bin/fpconfig" 0 0 0755
-extract_webui() {
-  local name="$1" destination="$2"
-  unzip -oj "$MODPATH/worker.jar" "assets/$name" -d "$destination" >&2 || abort_verify "Cannot extract WebUI $name"
-  verify_file "$ZIPFILE" "webroot/$name" "$destination/$(basename "$name")"
-}
-extract_webui manifest.json "$MODPATH/webroot"
-"$MODPATH/bin/fpconfig" webui-files "$MODPATH/webroot/manifest.json" > "$TMPDIR/webui-files" || abort '! Invalid WebUI manifest'
-while IFS= read -r name; do
-  destination="$MODPATH/webroot/$(dirname "$name")"
-  mkdir -p "$destination"
-  extract_webui "$name" "$destination"
-done < "$TMPDIR/webui-files"
 mkdir -p "$MODPATH/zygisk"
 extract "$ZIPFILE" payload.bin "$TMPDIR"
 install_library() {
@@ -39,8 +27,8 @@ set_perm "$MODPATH/bin/fpconfig" 0 0 0755
 DATA=/data/adb/fingerprintpay
 mkdir -p "$DATA/bin" || abort '! Cannot create configuration directory'
 chmod 0700 "$DATA" "$DATA/bin" || abort '! Cannot protect configuration directory'
-ui_print '- 使用独立配置和凭据，旧数据保留供回滚'
-ui_print '- 请在模块设置页选择应用并重新录入密码'
+ui_print '- 检测微信支付检查弹窗，写入启动时间到 /data/local/tmp/debug.txt'
+ui_print '- 无需配置，开箱即用'
 # All extraction and integrity checks have completed before retiring predecessors.
 for base in /data/adb/modules /data/adb/modules_update; do
   for framework in zygisk riru; do
@@ -58,4 +46,4 @@ for base in /data/adb/modules /data/adb/modules_update; do
     if [ -d "$old" ] && [ ! -L "$old" ]; then touch "$old/disable"; fi
   done
 done
-ui_print '- 安装完成，重启后启用。请在模块 WebUI 或 APK 内嵌 WebUI 录入密码。'
+ui_print '- 安装完成，重启后生效'

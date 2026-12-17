@@ -49,4 +49,3 @@ tasks.register('clean', Delete) {
     delete rootProject.buildDir
 }
 
-apply from: rootProject.file('gradle/webui.gradle')

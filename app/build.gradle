@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 
 android {
 
-    sourceSets.main.assets.srcDir(rootProject.file("module/webui/dist"))
 
     defaultConfig {
         applicationId "com.surcumference.fingerprintpay"
@@ -50,9 +49,6 @@ android {
         }
         buildTypes.release.signingConfig signingConfigs.release
     }
-}
-tasks.named('preBuild') {
-    dependsOn(rootProject.tasks.named('verifyWebUi'))
 }
 androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     variant.outputs.each { output ->
