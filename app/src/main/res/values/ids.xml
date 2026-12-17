@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="found_new_version" type="id"/>
+    <item name="skip_this_version" type="id"/>
+    <item name="cancel" type="id"/>
+    <item name="goto_update_page" type="id"/>
+    <item name="update_now" type="id"/>
+    <item name="root_manager_missing" type="id"/>
+    <item name="update_failed" type="id"/>
+    <item name="module_update_note" type="id"/>
+    <item name="open_root_manager" type="id"/>
+    <item name="downloading" type="id"/>
+    <item name="download_title_failed" type="id" />
+    <item name="ok" type="id"/>
+    <item name="fingerprint_verification" type="id"/>
+    <item name="qq_payview_fingerprint_title" type="id"/>
+    <item name="qq_payview_password_switch_text" type="id"/>
+    <item name="qq_payview_fingerprint_switch_text" type="id"/>
+    <item name="unionpay_payview_shown" type="id"/>
+    <item name="unionpay_payment_method_listener" type="id"/>
+    <item name="alipay_payment_method_item_click_listener" type="id"/>
+    <item name="update_time" type="id"/>
+
+    <item name="toast_checking_update" type="id"/>
+    <item name="toast_no_update" type="id"/>
+    <item name="toast_check_update_fail_net_err" type="id"/>
+    <item name="toast_fingerprint_not_match" type="id"/>
+    <item name="toast_fingerprint_retry_ended" type="id"/>
+    <item name="toast_fingerprint_failed" type="id"/>
+    <item name="toast_fingerprint_unlock_reboot" type="id"/>
+    <item name="toast_fingerprint_not_enable" type="id"/>
+    <item name="toast_fingerprint_temporary_disabled" type="id"/>
+    <item name="toast_password_auto_enter_fail" type="id"/>
+    <item name="toast_need_qq_7_2_5" type="id"/>
+    <item name="message_version_not_supported" type="id"/>
+
+    <item name="payment_password_notice" type="id"/>
+</resources>
