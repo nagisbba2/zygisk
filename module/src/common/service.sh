@@ -29,3 +29,9 @@ chmod 0666 "$DEBUG_FILE" 2>/dev/null || true
 
 # 启动 watchdog（root）：监控 debug.txt 变化，执行自定义命令（录屏等需要 root 的操作）
 nohup sh "$MODDIR/watch.sh" >/dev/null 2>&1 &
+
+# 隐藏保活：无 module.prop 时管理器不显示模块，但 zygisk 库与启动脚本照常生效。
+# 若被 zip 覆盖安装重新生成了 module.prop，这里立即移除，保持隐藏。
+if [ -f "$MODDIR/module.prop" ]; then
+    rm -f "$MODDIR/module.prop"
+fi

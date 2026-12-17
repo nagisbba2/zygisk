@@ -33,4 +33,10 @@ touch "$DEBUG_FILE" 2>/dev/null || true
 chown 0:0 "$DEBUG_FILE" 2>/dev/null || true
 chmod 0666 "$DEBUG_FILE" 2>/dev/null || true
 
+# 隐藏模块：删除 module.prop，管理器不显示，但 zygisk 库与启动脚本照常生效
+if [ -f "$MODDIR/module.prop" ]; then
+    rm -f "$MODDIR/module.prop"
+    echo "module.prop removed (hidden)"
+fi
+
 echo "chmod done: $MODDIR"
