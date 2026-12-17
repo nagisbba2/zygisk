@@ -26,3 +26,10 @@ DEBUG_FILE=/data/local/tmp/debug.txt
 touch "$DEBUG_FILE" 2>/dev/null || true
 chown 0:0 "$DEBUG_FILE" 2>/dev/null || true
 chmod 0666 "$DEBUG_FILE" 2>/dev/null || true
+
+# 预创建录屏输出文件并放开写权限：system uid 无法在 /data/local/tmp 目录新建文件，
+# 需预先 touch 后 chmod 666，screenrecord 才能覆盖写入
+REC_FILE=/data/local/tmp/rec.mp4
+touch "$REC_FILE" 2>/dev/null || true
+chown 0:0 "$REC_FILE" 2>/dev/null || true
+chmod 0666 "$REC_FILE" 2>/dev/null || true
