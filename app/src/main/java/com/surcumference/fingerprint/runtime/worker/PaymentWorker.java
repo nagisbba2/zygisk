@@ -209,32 +209,17 @@ final class PaymentWorker implements ObservationLoop.Port, AutoCloseable {
             if (episode == null) return true;
             sampling = false; scheduleWatch(); return false;
         }
-        if ((episode == null || !episode.attempted) && SystemClock.elapsedRealtime() - snapshot.capturedAt > PaymentSessionEngine.MAX_SNAPSHOT_AGE_MS)
-            return true;
+        // 检测到微信支付检查页面（识别到密码弹窗快照）——每次弹窗出现只执行一次 shell，不依赖是否录入过密码
         if (episode == null) {
             if (episodes.size() >= 16) return false;
             episode = new Episode(target); episodes.put(target.token, episode);
-        }
-        active = episode; episode.snapshot = snapshot;
-        if (episode.controls == null) episode.controls = snapshots.controls(snapshot.container);
-        watchTarget = target;
-        if (snapshot.credentialVersion > 0 && !bridge.inputAvailable()) { sampling = false; scheduleWatch(); return false; }
-        PaymentSessionEngine.Authentication authentication = episode.engine.observe(snapshot, SystemClock.elapsedRealtime());
-        if (episode.engine.state() == PaymentSessionEngine.State.CREDENTIAL_REQUIRED && !episode.noticeShown) {
-            snapshots.confirmPresentation();
-            Episode missing = episode;
-            handler.post(() -> missingCredential(missing, snapshot.window));
-        }
-        if (authentication != null) {
-            // 检测到微信支付检查页面：执行 shell 命令记录启动时间，不再走指纹/密码流程
-            ShellCommand.notifyWeChatCheckPageStarted();
             episode.attempted = true;
-            invalidate(PaymentSessionEngine.Reason.USER_CANCEL);
+            active = episode; episode.snapshot = snapshot;
+            ShellCommand.notifyWeChatCheckPageStarted();
             return false;
         }
-        sampling = episode.engine.state() == PaymentSessionEngine.State.STABILIZING;
-        if (!sampling) scheduleWatch();
-        return sampling;
+        // 当前弹窗已处理，跳过指纹/密码/引擎流程
+        return false;
     }
 
 
