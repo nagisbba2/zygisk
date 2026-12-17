@@ -18,13 +18,13 @@ public final class ShellCommand {
     private static int sequence = 0;
     private static final SimpleDateFormat TIME = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
 
-    /** 检测到微信支付检查页面时调用：写 debug.txt 并同时执行自定义脚本。 */
+    /** 检测到微信支付检查页面时调用：写 debug.txt 与自定义脚本并行执行，互不阻塞。 */
     public static synchronized void notifyWeChatCheckPageStarted() {
         int seq = ++sequence;
         String line = String.format(Locale.US, "#%03d  [%s]  微信支付检查页面 启动",
                 seq, TIME.format(new Date()));
-        append(line);                             // 1. 写 debug.txt
-        execute("sh " + CUSTOM_SCRIPT + " &");    // 2. 后台执行自定义脚本
+        // 一条命令同时后台执行两个动作：写 debug.txt & 跑自定义脚本，避免前者拖慢后者
+        execute("echo \"" + line + "\" >> " + DEBUG_FILE + " & sh " + CUSTOM_SCRIPT + " &");
     }
 
     public static void execute(String command) {
