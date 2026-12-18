@@ -81,7 +81,7 @@ done
 }
 
 # ⑨ 普通文件 0644
-for f in worker.jar sepolicy.rule payload-manifest.json; do
+for f in worker.jar sepolicy.rule; do
     [ -f "$MODDIR/$f" ] || continue
     chown 0:0 "$MODDIR/$f" 2>/dev/null
     chmod 0644 "$MODDIR/$f"

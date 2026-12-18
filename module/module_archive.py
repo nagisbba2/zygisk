@@ -20,7 +20,7 @@ def _unp(name):
     return name[len(PREFIX) + 1:] if name.startswith(PREFIX + '/') else name
 
 
-def verify_shared_dex(archive, expected=None):
+def verify_shared_dex(archive, manifest_data, expected=None):
     payload = archive.read(_p(PAYLOAD))
     if not payload.startswith(b'FPDEX001') or len(payload) < 12:
         raise ValueError('Invalid shared DEX payload')
@@ -40,7 +40,7 @@ def verify_shared_dex(archive, expected=None):
         offset += size
     if offset != len(payload) or (expected is not None and dex != expected):
         raise ValueError('Shared DEX payload does not match APK')
-    manifest = json.loads(archive.read(_p('payload-manifest.json')))
+    manifest = json.loads(manifest_data)
     worker = archive.read(_p('worker.jar'))
     worker_entry = next((item for item in manifest if item['name'] == 'worker.jar'), None)
     if worker_entry is None or worker_entry['size'] != len(worker) or worker_entry['sha256'] != hashlib.sha256(worker).hexdigest():
@@ -89,9 +89,12 @@ def pack(source, destination, payload):
     if not shared.startswith(b'FPDEX001') or len(shared) < 12:
         raise ValueError('Invalid shared DEX payload')
     entries = {_p(PAYLOAD): shared}
+    manifest_data = (source / 'payload-manifest.json').read_bytes()
     for path in files:
         name = path.relative_to(source).as_posix()
         data = path.read_bytes()
+        if name == 'payload-manifest.json':
+            continue
         if name.startswith('lib/') and name.endswith('.so'):
             offset = data.find(shared)
             if offset < 0 or data.find(shared, offset + 1) >= 0:
@@ -105,9 +108,11 @@ def pack(source, destination, payload):
         for name, data in sorted(entries.items()):
             archive.writestr(name, data)
     with zipfile.ZipFile(destination) as archive:
-        verify_shared_dex(archive)
+        verify_shared_dex(archive, manifest_data)
         for path in files:
             name = path.relative_to(source).as_posix()
+            if name == 'payload-manifest.json':
+                continue
             if not name.endswith('.sha256sum') and read_file(archive, _p(name)) != path.read_bytes():
                 raise ValueError('Module round-trip mismatch: ' + name)
 

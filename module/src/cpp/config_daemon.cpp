@@ -29,7 +29,7 @@ using json = nlohmann::json;
 #ifdef FP_CONFIG_TEST
 static const std::string root = "/data/local/tmp/fp-config-regression";
 #else
-static const std::string root = "/data/adb/fingerprintpay";
+static const std::string root = "/data/misc/fingerprintpay";
 #endif
 #include "payment_apps.h"
 static std::array<unsigned char, 32> public_key{}, private_key{};
