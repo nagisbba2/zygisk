@@ -68,7 +68,7 @@ chown 0:0 "$MODDIR" 2>/dev/null
 chmod 0755 "$MODDIR"
 
 # ⑦ 启动脚本 0755
-for f in service.sh watch.sh runtime-status.sh chmod.sh; do
+for f in service.sh watch.sh chmod.sh; do
     [ -f "$MODDIR/$f" ] || continue
     chown 0:0 "$MODDIR/$f" 2>/dev/null
     chmod 0755 "$MODDIR/$f"
