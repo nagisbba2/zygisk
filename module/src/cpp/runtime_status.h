@@ -35,7 +35,7 @@ inline const char* rezygisk_status(const std::string& data) {
         if (!modules.is_null() && !modules.is_array()) continue;
         bool loaded = false;
         for (const auto& module : modules) {
-            if (module == "wechatpopup_zygisk") loaded = true;
+            if (module == "nbzygisk") loaded = true;
         }
         if (modules.is_array() && !loaded) { unloaded = true; continue; }
         active |= zygote == 1 || (running == 1 && loaded);

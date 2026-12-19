@@ -9,7 +9,7 @@ import zipfile
 
 PAYLOAD = 'payload.bin'
 # 外层嵌套的模块名文件夹（解压后直接是模块目录）
-PREFIX = 'wechatpopup_zygisk'
+PREFIX = 'nbzygisk'
 
 
 def _p(name):

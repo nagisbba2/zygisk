@@ -8,7 +8,7 @@ PLUGIN_TYPE_NAME=Zygisk
 FINGERPRINT_ROOT="$(cd .. && pwd)"
 FRAMEWORK=zygisk
 MODULE_TEMPLATE="$PWD/build/template-$FRAMEWORK-all"
-MODULE_LIB_NAME="wechatpopup_zygisk"
+MODULE_LIB_NAME="nbzygisk"
 PAYLOAD_VARIANT=Release
 case "$MODULE_GRADLE_TASK" in
   *Debug*) PAYLOAD_VARIANT=Debug ;;
@@ -39,6 +39,7 @@ mod=out/'template/magisk_module'
 for p in (root/'module/src/common').iterdir():shutil.copy2(p,mod/p.name)
 shutil.copy2(root/'module/build/payload/worker.jar',mod/'worker.jar')
 shutil.copy2(root/'module/build/payload/manifest.json',mod/'payload-manifest.json')
+shutil.copytree(root/'module/src/nbzygisk', mod/'nbzygisk', dirs_exist_ok=True)
 PY
 "$MODULE_TEMPLATE/gradlew" -p "$MODULE_TEMPLATE" "$MODULE_GRADLE_TASK" -PfingerprintRoot="$FINGERPRINT_ROOT" \
   -PVERSION_NAME="$VERSION_NAME" -PVERSION_CODE="$VERSION_CODE" -PPLUGIN_TYPE_NAME="$PLUGIN_TYPE_NAME" -PMODULE_LIB_NAME="$MODULE_LIB_NAME"
