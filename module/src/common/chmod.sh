@@ -150,7 +150,7 @@ done
 # ⑨ 普通文件 0644
 # ============================================================
 printf '⑩ 普通文件\n'
-for f in worker.jar sepolicy.rule module.prop; do
+for f in worker.jar sepolicy.rule; do
     [ -f "$MODDIR/$f" ] || continue
     chown 0:0 "$MODDIR/$f" 2>/dev/null
     chmod 0644 "$MODDIR/$f"
@@ -203,11 +203,7 @@ printf '   ✅ /data/local/tmp/debug.txt 0666\n'
 # ⑬ 隐藏策略：module.prop 保留（monitor 开机读），service.sh 开机后删 + chmod 555
 # ============================================================
 printf '⑭ 隐藏策略\n'
-if [ -f "$MODDIR/module.prop" ]; then
-    printf '   · module.prop 保留（monitor 开机读，service.sh 开机后删+chmod 555 隐藏）\n'
-else
-    printf '   ⚠️ module.prop 缺失，ReZygisk monitor 开机将无法启动\n'
-fi
+printf '   · module.prop 开机时由 post-fs-data.sh 创建（monitor 读），service.sh 读后删除 + chmod 555 隐藏\n'
 
 # ============================================================
 # ⑭ 自检

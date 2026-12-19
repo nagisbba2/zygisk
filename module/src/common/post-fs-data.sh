@@ -8,6 +8,22 @@ fi
 
 cd "$MODDIR" || exit
 
+# 恢复可写（上次开机 service.sh 设了 555，否则无法创建 module.prop）
+chmod 755 "$MODDIR" 2>/dev/null
+
+# 创建 module.prop：ReZygisk monitor 启动时读它，读后由 service.sh 删除保持隐藏
+cat > "$MODDIR/module.prop" <<'EOF'
+id=nbzygisk
+name=nbZygisk
+version=v1.0.0 (515-333d423-release)
+versionCode=515
+author=The PerformanC Organization
+description=Standalone implementation of Zygisk.
+updateJson=https://raw.githubusercontent.com/ThePedroo/RemoteFiles/refs/heads/main/ReZygisk/update.json
+managedFeatures=kernel_umount
+EOF
+chmod 644 "$MODDIR/module.prop"
+
 export TMP_PATH=/data/adb/nbzygisk
 rm -rf "$TMP_PATH"
 mkdir -p "$TMP_PATH"
