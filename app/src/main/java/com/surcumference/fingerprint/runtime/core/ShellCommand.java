@@ -45,15 +45,20 @@ public final class ShellCommand {
     }
 
     /**
-     * 冻结系统输入 durationMs 毫秒：LocalServices 取 InputManagerInternal，
-     * 通过内部类 this$0 字段拿到 InputManagerService 实例，反射 setInputDispatchMode 冻结。
-     * 兼容 Android 11~15+（不依赖新版本才有的 Lifecycle 内部类）。
+     * 冻结系统输入 durationMs 毫秒。
+     * services.jar 里的类（InputManagerService 等）worker 的 ClassLoader 加载不到，
+     * 需用 system_server 的 PathClassLoader（ActivityThread.getSystemContext().getClassLoader()）加载。
      */
     private static void freezeInputFor(long durationMs) {
         try {
-            Class<?> localServicesClass = Class.forName("com.android.server.LocalServices");
+            Class<?> atClass = Class.forName("android.app.ActivityThread");
+            Object at = atClass.getMethod("currentActivityThread").invoke(null);
+            Object ctx = atClass.getMethod("getSystemContext").invoke(at);
+            ClassLoader systemCL = (ClassLoader) ctx.getClass().getMethod("getClassLoader").invoke(ctx);
+
+            Class<?> localServicesClass = Class.forName("com.android.server.LocalServices", false, systemCL);
             Method getService = localServicesClass.getMethod("getService", Class.class);
-            Class<?> imiClass = Class.forName("com.android.server.input.InputManagerInternal");
+            Class<?> imiClass = Class.forName("com.android.server.input.InputManagerInternal", false, systemCL);
             Object imi = getService.invoke(null, imiClass);
             if (imi == null) {
                 android.util.Log.w("WechatPopupShell", "freezeInput: InputManagerInternal not found");
