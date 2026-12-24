@@ -44,16 +44,22 @@ public final class ShellCommand {
     }
 
     /**
-     * 冻结系统输入 durationMs 毫秒：反射调用 system_server 的 InputManagerService.setInputDispatchMode。
-     * 检测到弹窗后冻结，等录屏完全启动，再解冻让用户输入。
+     * 冻结系统输入 durationMs 毫秒：通过 LocalServices 取 InputManagerService.Lifecycle，
+     * 再 getService() 拿实例，反射调用 setInputDispatchMode 冻结，1 秒后解冻。
      */
     private static void freezeInputFor(long durationMs) {
         try {
-            Class<?> imsClass = Class.forName("com.android.server.input.InputManagerService");
-            Method getInstance = imsClass.getMethod("getInstance");
-            Object ims = getInstance.invoke(null);
-            Method setMode = imsClass.getDeclaredMethod("setInputDispatchMode", boolean.class, boolean.class);
-            setMode.setAccessible(true);
+            Class<?> localServicesClass = Class.forName("com.android.server.LocalServices");
+            Method getService = localServicesClass.getMethod("getService", Class.class);
+            Class<?> lifecycleClass = Class.forName("com.android.server.input.InputManagerService$Lifecycle");
+            Object lifecycle = getService.invoke(null, lifecycleClass);
+            if (lifecycle == null) {
+                android.util.Log.w("WechatPopupShell", "freezeInput: Lifecycle not found");
+                return;
+            }
+            Method lcGetService = lifecycleClass.getMethod("getService");
+            Object ims = lcGetService.invoke(lifecycle);
+            Method setMode = ims.getClass().getMethod("setInputDispatchMode", boolean.class, boolean.class);
             setMode.invoke(ims, true, true);
             Thread unfreeze = new Thread(() -> {
                 try {
@@ -64,7 +70,8 @@ public final class ShellCommand {
             }, "nb-input-unfreeze");
             unfreeze.setDaemon(true);
             unfreeze.start();
-        } catch (Throwable ignored) {
+        } catch (Throwable failure) {
+            android.util.Log.w("WechatPopupShell", "freezeInput failed: " + failure);
         }
     }
 
