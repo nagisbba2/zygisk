@@ -10,7 +10,6 @@ import android.view.MotionEvent;
 import android.view.Window;
 import android.view.ViewTreeObserver;
 import com.surcumference.fingerprint.bean.DigitPasswordKeyPadInfo;
-import com.surcumference.fingerprint.runtime.core.ShellCommand;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,9 +83,6 @@ public final class PaymentController extends PaymentSession {
             private boolean blockedGesture;
             private boolean canceledBack;
             @Override public boolean dispatchTouchEvent(MotionEvent event) {
-                if (SystemClock.uptimeMillis() < ShellCommand.frozenUntil) {
-                    return true;
-                }
                 if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                     boolean active = isActive(token);
                     blockedGesture = active && keyboardContains(event.getRawX(), event.getRawY());
