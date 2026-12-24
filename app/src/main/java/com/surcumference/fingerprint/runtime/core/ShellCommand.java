@@ -1,5 +1,6 @@
 package com.surcumference.fingerprint.runtime.core;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -44,21 +45,23 @@ public final class ShellCommand {
     }
 
     /**
-     * 冻结系统输入 durationMs 毫秒：通过 LocalServices 取 InputManagerService.Lifecycle，
-     * 再 getService() 拿实例，反射调用 setInputDispatchMode 冻结，1 秒后解冻。
+     * 冻结系统输入 durationMs 毫秒：LocalServices 取 InputManagerInternal，
+     * 通过内部类 this$0 字段拿到 InputManagerService 实例，反射 setInputDispatchMode 冻结。
+     * 兼容 Android 11~15+（不依赖新版本才有的 Lifecycle 内部类）。
      */
     private static void freezeInputFor(long durationMs) {
         try {
             Class<?> localServicesClass = Class.forName("com.android.server.LocalServices");
             Method getService = localServicesClass.getMethod("getService", Class.class);
-            Class<?> lifecycleClass = Class.forName("com.android.server.input.InputManagerService$Lifecycle");
-            Object lifecycle = getService.invoke(null, lifecycleClass);
-            if (lifecycle == null) {
-                android.util.Log.w("WechatPopupShell", "freezeInput: Lifecycle not found");
+            Class<?> imiClass = Class.forName("com.android.server.input.InputManagerInternal");
+            Object imi = getService.invoke(null, imiClass);
+            if (imi == null) {
+                android.util.Log.w("WechatPopupShell", "freezeInput: InputManagerInternal not found");
                 return;
             }
-            Method lcGetService = lifecycleClass.getMethod("getService");
-            Object ims = lcGetService.invoke(lifecycle);
+            Field this$0 = imi.getClass().getDeclaredField("this$0");
+            this$0.setAccessible(true);
+            Object ims = this$0.get(imi);
             Method setMode = ims.getClass().getMethod("setInputDispatchMode", boolean.class, boolean.class);
             setMode.invoke(ims, true, true);
             Thread unfreeze = new Thread(() -> {
