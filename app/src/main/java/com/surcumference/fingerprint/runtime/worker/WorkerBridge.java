@@ -198,6 +198,9 @@ public final class WorkerBridge extends Binder implements EnrollmentSession.Auth
             output.writeToParcel(data, 0);
         }, reply -> { int size = reply.readInt(); if (size < 1 || size > 4194304) throw new IllegalStateException("Invalid capture size"); });
     }
+    public void freeze(long duration) throws Exception {
+        call(RuntimeProtocol.FREEZE, data -> data.writeLong(duration));
+    }
     public void protect(Target expected, Rect keyboard, long until, int volume, long version) throws Exception {
         if (lease != null) throw new IllegalStateException("Input lease already exists");
         call(RuntimeProtocol.PROTECT, data -> {

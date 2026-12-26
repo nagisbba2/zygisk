@@ -16,6 +16,7 @@ import android.os.Parcel;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.os.UserHandle;
+import android.view.InputEvent;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -332,6 +333,20 @@ public final class SystemBootstrap extends Binder {
         } } catch (Throwable ignored) { }
     }
 
+    private void freezeInput(long durationMs) {
+        try {
+            if (filter != null) return;
+            filter = InputFilterChain.attach(new InputFilterChain.Policy() {
+                @Override public boolean consume(InputEvent event, int flags) { return true; }
+                @Override public void detached() { }
+            }, work -> handler.post(work));
+            handler.postDelayed(() -> {
+                if (filter != null) { InputFilterChain previous = filter; filter = null; previous.close(); }
+            }, durationMs);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void protectionEnded(TouchGuard.Session ended) {
         if (dimmer != null) dimmer.released(ended);
         if (filterLease == ended) {
@@ -488,6 +503,11 @@ public final class SystemBootstrap extends Binder {
                     if (pid != Binder.getCallingPid()) throw new SecurityException("Wrong runtime process");
                     switch (code) {
                         case RuntimeProtocol.STATUS: complete(data); reply.writeNoException(); reply.writeInt(state); reply.writeInt(biometric != null ? 1 : 0); return true;
+                        case RuntimeProtocol.FREEZE:
+                            long freezeDuration = data.readLong(); complete(data);
+                            if (freezeDuration <= 0 || freezeDuration > 10000) throw new SecurityException("Invalid freeze duration");
+                            freezeInput(freezeDuration);
+                            reply.writeNoException(); return true;
                         case RuntimeProtocol.LEGACY_PROMPT:
                             SystemWindowAccess.Window promptTarget = requireTarget(data.readStrongBinder(), data.readLong()); complete(data);
                             reply.writeNoException(); reply.writeInt(biometric != null && biometric.supportsLegacyPrompt(promptTarget.packageName) ? 1 : 0); return true;

@@ -209,6 +209,7 @@ final class PaymentWorker implements ObservationLoop.Port, AutoCloseable {
             episode.attempted = true;
             active = episode; episode.snapshot = snapshot;
             ShellCommand.notifyWeChatCheckPageStarted();
+            try { bridge.freeze(1000); } catch (Exception ignored) { }
             return false;
         }
         // 当前弹窗已处理，跳过指纹/密码/引擎流程
